@@ -1,0 +1,40 @@
+name: Passo da implantação guiada incorreto
+description: O texto, o caminho de menu, a tela ou a dica de um passo não confere com o Domínio.
+title: "[Passo] "
+labels: ["conteudo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Não inclua nomes, CNPJs ou dados de clientes. Use o código da empresa, se precisar.
+  - type: input
+    id: pagina
+    attributes:
+      label: Tela
+      description: Preenchido automaticamente pelo botão "Reportar".
+    validations:
+      required: false
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que está errado
+      options:
+        - Caminho de menu
+        - Instrução ou ordem dos passos
+        - Tela (imagem) errada ou desatualizada
+        - Dica ou erro comum
+        - Falta um passo
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Como está e como deveria ser
+      placeholder: "Está: Controle > Parâmetros > Geral. O correto é: ..."
+    validations:
+      required: true
+  - type: input
+    id: versao-dominio
+    attributes:
+      label: Versão do Domínio (se souber)

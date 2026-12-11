@@ -1,0 +1,19 @@
+# Dados reais de clientes: nunca versionar
+EXTRAÇÃO/*
+!EXTRAÇÃO/SQL.txt
+*.xls
+*.xlsx
+*.csv
+
+# Pacotes e definições de relatório (o BGR só entra com autorização do autor)
+*.zip
+*.bgr
+
+# Ambiente local
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

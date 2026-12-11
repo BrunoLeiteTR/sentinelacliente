@@ -1,0 +1,34 @@
+name: Situação da empresa errada no painel
+description: O painel mostra um passo como feito ou a fazer, um regime ou um alerta que não confere com o Domínio.
+title: "[Regra] "
+labels: ["regra"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Não inclua nomes, CNPJs ou dados de clientes. Informe o código da empresa e o que o Domínio mostra.
+  - type: input
+    id: pagina
+    attributes:
+      label: Tela
+      description: Preenchido automaticamente pelo botão "Reportar".
+    validations:
+      required: false
+  - type: input
+    id: empresa
+    attributes:
+      label: Código da empresa
+  - type: textarea
+    id: painel
+    attributes:
+      label: O que o painel mostra
+      placeholder: "Folha > Enviar os eventos iniciais: A fazer (Falta enviar S-1020)"
+    validations:
+      required: true
+  - type: textarea
+    id: dominio
+    attributes:
+      label: O que está no Domínio
+      placeholder: "O S-1020 foi enviado e validado em 03/2026."
+    validations:
+      required: true

@@ -1,0 +1,12 @@
+name: Sugestão de melhoria
+description: Uma função nova, um texto mais claro ou algo que facilitaria para o cliente.
+title: "[Sugestão] "
+labels: ["sugestao"]
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Sugestão
+      description: O que o cliente precisa e como o painel poderia ajudar.
+    validations:
+      required: true

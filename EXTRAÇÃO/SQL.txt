@@ -1,0 +1,109 @@
+SELECT  
+EMPRESA_CODIGO    = GEEMPRE.CODI_EMP,
+EMPRESA_NOME      = GEEMPRE.NOME_EMP,
+ORIGEM            = 'CONTÁBIL',
+UTILIZA_PARAMETRO = '',
+RESPONSAVEL       = (SELECT geprop.nome_pro
+                       FROM bethadba.geprop 
+                      WHERE 1=1),
+                         
+REGIME            = (SELECT MAX(FOVIGENCIA_REGIME.REGIME_FEDERAL)
+                       FROM BETHADBA.FOVIGENCIA_REGIME 
+                      WHERE FOVIGENCIA_REGIME.CODI_EMP = GEEMPRE.CODI_EMP
+                        AND FOVIGENCIA_REGIME.COMPETENCIA = (SELECT MAX(REGIME.COMPETENCIA)
+                                                               FROM BETHADBA.FOVIGENCIA_REGIME AS REGIME
+                                                              WHERE REGIME.CODI_EMP = GEEMPRE.CODI_EMP
+                                                                AND REGIME.COMPETENCIA <= :COMP)),
+FUNCIONARIOS      =  ISNULL((SELECT COUNT(C.I_EMPREGADOS) 
+                               FROM BETHADBA.FOEMPREGADOS AS C 
+                              WHERE GEEMPRE.CODI_EMP = C.CODI_EMP
+                                 AND NOT EXISTS (SELECT 1
+                   FROM bethadba.forescisoes
+                  WHERE forescisoes.codi_emp = C.codi_emp
+                    AND forescisoes.i_empregados = C.i_empregados
+                    AND forescisoes.demissao < :comp)),0),
+                                
+FOLHA           = ISNULL((SELECT COUNT (DISTINCT bas.competencia)
+                           FROM BETHADBA.FOBASESSERV AS BAS
+                          WHERE BAS.CODI_EMP = BETHADBA.GEEMPRE.CODI_EMP 
+                            AND bas.competencia <= :comp   
+                            AND BAS.TIPO_PROCESS = 11
+                            /*AND FUN.TIPO_EPR = 1 */
+                            AND BAS.RATEIO = 0),0),    
+                            
+FERIAS           = ISNULL((SELECT COUNT() 
+                           FROM BETHADBA.FOBASESSERV AS BAS, BETHADBA.FOEMPREGADOS AS FUN
+                          WHERE BAS.CODI_EMP = BETHADBA.GEEMPRE.CODI_EMP 
+                            AND FUN.CODI_EMP = BETHADBA.GEEMPRE.CODI_EMP 
+                            AND FUN.I_EMPREGADOS = BAS.I_EMPREGADOS 
+                            AND BAS.COMPETENCIA <= :COMP
+                            AND BAS.TIPO_PROCESS = 60
+                            /*AND FUN.TIPO_EPR = 1 */
+                            AND BAS.RATEIO = 0),0), 
+                            
+RESCISAO           = ISNULL((SELECT COUNT (DISTINCT bas.competencia)
+                           FROM BETHADBA.FOBASESSERV AS BAS, BETHADBA.FOEMPREGADOS AS FUN
+                          WHERE BAS.CODI_EMP = BETHADBA.GEEMPRE.CODI_EMP 
+                            AND BAS.CODI_EMP = FUN.CODI_EMP
+                            AND bas.competencia <= :comp   
+                            AND BAS.TIPO_PROCESS = 11 
+                            AND FUN.I_AFASTAMENTOS = 8
+                            AND bas.situacao_mes = 8
+                            /*AND FUN.TIPO_EPR = 1 */
+                            AND BAS.RATEIO = 0),0),  
+                                                                
+ESOCIAL           = (SELECT MAX(FOESOCIAL_DADOS_EVENTOS.VALIDADO)
+                       FROM BETHADBA.FOESOCIAL_DADOS_EVENTOS 
+                      WHERE FOESOCIAL_DADOS_EVENTOS.CODI_EMP = GEEMPRE.CODI_EMP
+                        AND FOESOCIAL_DADOS_EVENTOS.I_EVENTO_ESOCIAL IN (1200,1299)),                                                                                                                         
+                                
+DCTFWEB           = (SELECT MAX(GEGUIA_CONTRIBUICAO_PREVIDENCIARIA.COMPETENCIA)
+                       FROM BETHADBA.GEGUIA_CONTRIBUICAO_PREVIDENCIARIA   
+                      WHERE GEGUIA_CONTRIBUICAO_PREVIDENCIARIA.CODI_EMP = GEEMPRE.CODI_EMP
+                        AND GEGUIA_CONTRIBUICAO_PREVIDENCIARIA.COMPETENCIA <= :COMP),
+                      
+APURACAO          = (SELECT COUNT(*)
+                       FROM BETHADBA.EFAPURACAO
+                      WHERE EFAPURACAO.CODI_EMP = GEEMPRE.CODI_EMP
+                        AND EFAPURACAO.DATA_APU <= :COMP),
+
+RECEITA_BRUTA     = (SELECT MAX(EFSDOIMP_SIMPLES_NACIONAL.DATA_SIM)
+                       FROM BETHADBA.EFSDOIMP_SIMPLES_NACIONAL    
+                      WHERE EFSDOIMP_SIMPLES_NACIONAL.CODI_EMP = GEEMPRE.CODI_EMP
+                        AND EFSDOIMP_SIMPLES_NACIONAL.DATA_SIM <= :COMP),
+                        
+RECEITA_BRUTA_COMPUTADO = IF RECEITA_BRUTA IS NULL THEN 'NÃO' ELSE 'SIM' ENDIF,
+
+DAS               = (SELECT MAX(EFSDOIMP.DATA_SIM)
+                       FROM BETHADBA.EFSDOIMP      
+                      WHERE EFSDOIMP.CODI_EMP = GEEMPRE.CODI_EMP 
+                        AND EFSDOIMP.CODI_IMP = 44
+                        AND EFSDOIMP.DATA_SIM <= :COMP),
+                        
+ENTRADAS          = ISNULL((SELECT COUNT(EFENTRADAS.CODI_ENT)
+                              FROM BETHADBA.EFENTRADAS
+                             WHERE EFENTRADAS.CODI_EMP = GEEMPRE.CODI_EMP              
+                               AND EFENTRADAS.DENT_ENT <= :COMP),0),
+
+SAIDAS            = ISNULL((SELECT COUNT(EFSAIDAS.CODI_SAI)
+                              FROM BETHADBA.EFSAIDAS
+                             WHERE EFSAIDAS.CODI_EMP = GEEMPRE.CODI_EMP              
+                               AND EFSAIDAS.DSAI_SAI <= :COMP),0),
+                               
+SERVICOS          = ISNULL((SELECT COUNT(EFSERVICOS.CODI_SER)
+                              FROM BETHADBA.EFSERVICOS
+                             WHERE EFSERVICOS.CODI_EMP = GEEMPRE.CODI_EMP              
+                               AND EFSERVICOS.DSER_SER <= :COMP),0),
+                               
+EFD_CONTRIBUICOES = (SELECT MAX(EFD_REINF_ENVIO_ARQUIVOS.COMPETENCIA)
+                       FROM BETHADBA.EFD_REINF_ENVIO_ARQUIVOS  
+                      WHERE EFD_REINF_ENVIO_ARQUIVOS.CODI_EMP = GEEMPRE.CODI_EMP
+                        AND EFD_REINF_ENVIO_ARQUIVOS.COMPETENCIA <= :COMP)
+
+               
+                                                         
+FROM        
+BETHADBA.GEEMPRE
+
+WHERE
+GEEMPRE.STAT_EMP = 'A'
